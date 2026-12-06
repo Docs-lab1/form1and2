@@ -1,0 +1,24 @@
+# Zambia Quiz Pro
+
+> Zambia Quiz Pro is an interactive online quiz platform for Zambian Form 1 and Form 2 learners.
+
+## Main website
+
+- https://form1and2quiz.vercel.app/ — Homepage and learner entry point.
+
+## What the site offers
+
+- Interactive subject-based quiz practice.
+- Question-and-answer activities for Form 1 and Form 2 learners.
+- Progress tracking for learners.
+- Teacher-facing tools to manage subjects, student accounts and questions.
+
+## Audience and language
+
+- Primary audience: learners and educators in Zambia.
+- Main language: English.
+
+## Usage notes
+
+- The site is an educational practice resource. Do not assume that its questions constitute official examination papers or an official government curriculum publication.
+- Interactive features may require a browser with JavaScript and an internet connection.
