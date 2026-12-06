@@ -1293,6 +1293,54 @@
             color: #fbbf24;
             font-weight: 700;
         }
+
+        /* Clean academic palette: charcoal, warm gold, forest green and cool grey */
+        :root {
+            color-scheme: dark;
+            --app-gold: #d6ad45;
+            --app-gold-soft: rgba(214,173,69,.14);
+            --app-green: #3f8f70;
+            --app-green-soft: rgba(63,143,112,.16);
+            --app-grey: #a8b0bb;
+            --app-surface: #171d27;
+            --app-border: rgba(168,176,187,.15);
+        }
+        body { background: #0d1219; }
+        .app-container { background: linear-gradient(145deg,#111923 0%,#1b2530 100%); }
+        .app-header,.bottom-nav { background: rgba(17,25,35,.97); border-color: var(--app-border); }
+        .brand-icon,.bg-gold { background: linear-gradient(135deg,#e2c16c,#bd9133); }
+        .brand-text span,.text-gold { color: var(--app-gold) !important; }
+        .glass-card,.question-card,.subject-card,.stat-card,.payment-row,.user-item,.question-item {
+            border-color: var(--app-border);
+            background-color: rgba(168,176,187,.055);
+        }
+        .subject-card { border-radius: 15px; padding: 15px; min-height: 130px; }
+        .subject-card:hover { border-color: rgba(214,173,69,.42); background-color: rgba(214,173,69,.055); }
+        .subject-card .icon-wrapper {
+            width: 46px; height: 46px; border-radius: 13px; margin-bottom: 11px;
+            background: #26313d !important; border: 1px solid rgba(168,176,187,.16);
+            color: var(--app-gold); font-size: 19px; box-shadow: none;
+        }
+        .subject-card .icon-wrapper i { color: var(--subject-icon-color,var(--app-gold)) !important; }
+        .subject-card .subject-name { color: #f1f3f5; font-size: 13px; letter-spacing: .1px; }
+        .subject-card .subject-count { color: #9ba6b2; font-size: 10px; }
+        .subject-card.free { border: 1px solid rgba(63,143,112,.55); }
+        .subject-card.free::before { color: #75c3a0; background: var(--app-green-soft); }
+        .subject-card.free-done { border: 1px solid rgba(214,173,69,.45); }
+        .subject-card.free-done::before { color: var(--app-gold); background: var(--app-gold-soft); }
+        .subject-card .check-mark { background: var(--app-green); box-shadow: none; }
+        .badge-gold { background: var(--app-gold-soft); color: #e4c36e; }
+        .badge-free { background: var(--app-green-soft); color: #82c8a8; }
+        .progress-fill { background: linear-gradient(90deg,#3f8f70,#d6ad45); }
+        .nav-item.active { color: var(--app-gold); }
+        .nav-item.active::before { background: var(--app-gold); }
+        .btn-primary,.btn-teacher {
+            background: linear-gradient(135deg,#e2c16c,#bd9133); color: #171b20;
+        }
+        .option-btn.selected { border-color: var(--app-gold); }
+        .option-btn.correct { background: var(--app-green-soft); border-color: var(--app-green); }
+        .input-field:focus,.search-box:focus { border-color: var(--app-gold); }
+        .divider { background: var(--app-border); }
     </style>
 </head>
 <body>
@@ -2346,6 +2394,33 @@
         }
     }
 
+    // Map subject names to a consistent set of simple, recognisable academic icons.
+    function getSubjectVisual(subject) {
+        const name = String(subject.name || '').toLowerCase();
+        const rules = [
+            [/math|mathematics|algebra|geometry/, 'fa-calculator', '#d6ad45'],
+            [/ict|computer|information|technology/, 'fa-laptop-code', '#78b5a0'],
+            [/english|language|literature/, 'fa-book-open', '#d6ad45'],
+            [/science|biology|life science/, 'fa-flask', '#78b5a0'],
+            [/chemistry/, 'fa-atom', '#78b5a0'],
+            [/physics/, 'fa-atom', '#d6ad45'],
+            [/geography/, 'fa-earth-africa', '#78b5a0'],
+            [/history/, 'fa-landmark', '#d6ad45'],
+            [/civic|social studies/, 'fa-people-group', '#a8b0bb'],
+            [/business|commerce|account/, 'fa-chart-line', '#78b5a0'],
+            [/religious|christian|bible/, 'fa-book', '#d6ad45'],
+            [/agricultur/, 'fa-seedling', '#78b5a0'],
+            [/art|design/, 'fa-palette', '#d6ad45'],
+            [/music/, 'fa-music', '#a8b0bb'],
+            [/physical education|sport/, 'fa-person-running', '#78b5a0']
+        ];
+        const match = rules.find(([pattern]) => pattern.test(name));
+        return match ? { icon: match[1], color: match[2] } : {
+            icon: (subject.icon || 'fa-book-open').replace(/^fa-/, 'fa-'),
+            color: '#d6ad45'
+        };
+    }
+
     // ============ RENDER SUBJECTS ============
     function renderSubjects() {
         const grid = document.getElementById('subjectGrid');
@@ -2378,9 +2453,10 @@
                     statusBadge = `<div style="position:absolute;bottom:8px;right:50%;transform:translateX(50%);font-size:10px;color:#fbbf24;background:rgba(251,191,36,0.2);padding:2px 10px;border-radius:10px;white-space:nowrap;">💎 Pay K10</div>`;
                 }
             }
+            const visual = getSubjectVisual(subject);
             card.innerHTML = `
-                <div class="icon-wrapper bg-gradient-to-br ${subject.color}">
-                    <i class="fas ${subject.icon} text-white"></i>
+                <div class="icon-wrapper" style="--subject-icon-color:${visual.color}">
+                    <i class="fas ${visual.icon}" aria-hidden="true"></i>
                 </div>
                 <div class="subject-name">${subject.name}</div>
                 <div class="subject-count">Loading...</div>
