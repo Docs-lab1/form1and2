@@ -2238,20 +2238,19 @@
     }
 
     async function fetchSubjects() {
-        try {
-            const response = await fetch(`${SUPABASE_URL}/rest/v1/${SUBJECTS_TABLE}?select=*&order=name.asc`, {
-                headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`
-                }
-            });
-            if (response.ok) {
-                return await response.json();
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/${SUBJECTS_TABLE}?select=*&order=name.asc`, {
+            headers: {
+                'apikey': SUPABASE_KEY,
+                'Authorization': `Bearer ${SUPABASE_KEY}`
             }
-        } catch (error) {
-            console.error('Fetch subjects error:', error);
+        });
+        if (!response.ok) {
+            const details = await response.text().catch(() => '');
+            throw new Error(`Subjects API returned HTTP ${response.status}${details ? ': ' + details.slice(0, 180) : ''}`);
         }
-        return [];
+        const subjects = await response.json();
+        if (!Array.isArray(subjects)) throw new Error('Subjects API returned an unexpected response.');
+        return subjects;
     }
 
     async function addSubjectToDB(name, icon, color) {
@@ -2357,29 +2356,28 @@
 
     // ============ LOAD SUBJECTS & USERS ============
     async function loadSubjects() {
+        const grid = document.getElementById('subjectGrid');
         try {
             const subjects = await fetchSubjects();
-            if (subjects && subjects.length > 0) {
-                allSubjects = subjects;
-                renderSubjects();
-                updateProgress();
-                updateTeacherSubjects();
-                updateQuestionSubjectSelect();
-                updateUploadSubjectSelect();
-                document.getElementById('statSubjects').textContent = subjects.length;
-                let totalQ = 0;
-                for (const subject of subjects) {
-                    const qs = await fetchQuestions(subject.id);
-                    totalQ += qs.length;
-                }
-                document.getElementById('statQuestions').textContent = totalQ;
-            } else {
-                allSubjects = [];
-                renderSubjects();
+            allSubjects = subjects;
+            renderSubjects();
+            try { updateProgress(); } catch (error) { console.warn('Progress display could not refresh:', error); }
+            try { updateTeacherSubjects(); } catch (error) { console.warn('Teacher subject list could not refresh:', error); }
+            try { updateQuestionSubjectSelect(); } catch (error) { console.warn('Question subject selector could not refresh:', error); }
+            try { updateUploadSubjectSelect(); } catch (error) { console.warn('Upload subject selector could not refresh:', error); }
+            const subjectStat = document.getElementById('statSubjects');
+            if (subjectStat) subjectStat.textContent = subjects.length;
+            const questionStat = document.getElementById('statQuestions');
+            if (questionStat) {
+                const questionGroups = await Promise.all(subjects.map(subject => fetchQuestions(subject.id)));
+                questionStat.textContent = questionGroups.reduce((total, questions) => total + (Array.isArray(questions) ? questions.length : 0), 0);
             }
+            if (subjects.length === 0) showToast('No subjects are available yet. Please contact your teacher.', 'info');
         } catch (error) {
             console.error('Error loading subjects:', error);
-            showToast('Error loading subjects. Please refresh.', 'error');
+            if (grid) grid.innerHTML = '<div class="glass-card p-4 col-span-2 text-center text-white/60 text-sm">We could not load subjects right now. Check your connection and try again.</div>';
+            const message = error && error.message ? error.message : 'Unknown loading error';
+            showToast(`Unable to load subjects: ${message.slice(0, 110)}`, 'error');
         }
     }
 
